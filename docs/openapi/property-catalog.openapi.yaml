@@ -1,0 +1,143 @@
+openapi: 3.1.0
+info:
+  title: HuniNusa Architectural Property Catalog API
+  version: 1.0.0
+  description: >
+    Versioned static JSON contract governing the curated Indonesian architectural
+    property catalog, technical specifications, and legal certificate metadata.
+servers:
+  - url: /api/v1
+    description: Versioned static JSON endpoint served by HuniNusa frontend
+paths:
+  /properties.json:
+    get:
+      operationId: listProperties
+      summary: Retrieve all curated Indonesian architectural properties
+      responses:
+        "200":
+          description: Validated property catalog payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PropertyCatalogResponse"
+        "404":
+          description: Catalog resource not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "500":
+          description: Unexpected server or schema error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+components:
+  schemas:
+    PropertyType:
+      type: string
+      enum: ["Rumah Tapak", "Townhouse", "Vila", "Apartemen"]
+    CertificateType:
+      type: string
+      enum: ["SHM", "HGB"]
+    ArchStyle:
+      type: string
+      enum: ["courtyard", "japandi", "villa", "loft"]
+    PropertyItem:
+      type: object
+      required:
+        - id
+        - title
+        - location
+        - district
+        - type
+        - certificate
+        - priceIdr
+        - landAreaSqm
+        - buildingAreaSqm
+        - bedrooms
+        - bathrooms
+        - carport
+        - orientation
+        - electricityVa
+        - yearBuilt
+        - archStyle
+        - features
+        - description
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        location:
+          type: string
+        district:
+          type: string
+        type:
+          $ref: "#/components/schemas/PropertyType"
+        certificate:
+          $ref: "#/components/schemas/CertificateType"
+        priceIdr:
+          type: integer
+          minimum: 100000000
+          description: Exact integer IDR minor unit price (ISO 4217)
+        landAreaSqm:
+          type: integer
+          minimum: 20
+        buildingAreaSqm:
+          type: integer
+          minimum: 20
+        bedrooms:
+          type: integer
+          minimum: 1
+        bathrooms:
+          type: integer
+          minimum: 1
+        carport:
+          type: integer
+          minimum: 0
+        orientation:
+          type: string
+        electricityVa:
+          type: integer
+          minimum: 900
+        yearBuilt:
+          type: integer
+        archStyle:
+          $ref: "#/components/schemas/ArchStyle"
+        features:
+          type: array
+          items:
+            type: string
+        description:
+          type: string
+    PropertyCatalogResponse:
+      type: object
+      required: [version, updatedAt, properties]
+      properties:
+        version:
+          type: string
+          example: "1.0.0"
+        updatedAt:
+          type: string
+          format: date-time
+        properties:
+          type: array
+          items:
+            $ref: "#/components/schemas/PropertyItem"
+    ProblemDetails:
+      type: object
+      description: RFC 9457 Problem Details for HTTP APIs
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
